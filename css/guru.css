@@ -20,7 +20,7 @@ th,td{text-align:start;padding:10px 14px;border-bottom:1px solid var(--garis);ve
 th{font-size:15px;color:var(--redup);white-space:nowrap}td.n,th.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
 tbody tr:last-child td{border:0}tr.klik{cursor:pointer}tr.klik:hover{background:#f3f7ee}
 td button.nama{border:0;background:none;padding:4px 0;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-align:start}
-.ringkas{display:flex;flex-wrap:wrap;gap:8px 36px;margin:0 0 16px}.ringkas div{font-weight:600;color:var(--redup)}.ringkas b{font:400 30px/1.2 Lalezar;color:var(--dakwat);margin-inline-end:7px}
+.ringkas{display:flex;flex-wrap:wrap;gap:8px 36px;margin:0 0 16px}.ringkas div{font-weight:600;color:var(--redup)}.ringkas b{font:700 30px/1.2 var(--judul);color:var(--dakwat);margin-inline-end:7px}
 .palang{height:12px;border-radius:6px;background:#e3e9de;min-width:110px;overflow:hidden}.palang i{display:block;height:100%;background:var(--rumput)}.palang.lemah i{background:var(--tanah)}
 .ya{color:#0f6b40;font-weight:700}.tidak{color:var(--merah);font-weight:700}
 .topik-senarai{display:grid;gap:12px}

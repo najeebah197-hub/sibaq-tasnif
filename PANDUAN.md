@@ -25,6 +25,12 @@ Dalam `js/config.js`, tampal URL itu di antara tanda petikan `GAS_URL: ''`.
 - **Musim baharu**: kosongkan papan juara untuk kumpulan baharu. Rekod lama kekal.
 - **Salin pautan**: pautan yang terus membuka topik itu.
 
+## Bahasa, fon dan paparan 3D
+
+- Pelajar menukar bahasa dengan butang **BM / EN / ع** di halaman utama.
+- Butang ⚙️ membuka pilihan fon bagi setiap bahasa dan paparan **3D** atau **2D**. Pilihan disimpan pada peranti itu.
+- Tajuk topik, nama kotak dan perkataan tidak diterjemah. Ia dipaparkan seperti yang ditulis oleh guru.
+
 ## Lain-lain
 
 - Terlupa kata laluan: jalankan fungsi `resetKataLaluan` dan lihat log.

@@ -7,49 +7,53 @@
 <meta name="description" content="صنّف الكلمات أسرع من منافسيك">
 <meta name="theme-color" content="#17704a">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🏁</text></svg>">
-<link rel="preload" href="fonts/lalezar-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<button id="bunyi" class="bulat" type="button" aria-label="الصوت"></button>
+<div id="alat">
+  <div id="bahasa" role="group" data-l="bahasa"></div>
+  <button id="tetapan" class="bulat" type="button" data-l="tetapan">⚙️</button>
+  <button id="bunyi" class="bulat" type="button" data-l="bunyi"></button>
+</div>
 
 <main id="utama" class="skrin">
   <header class="tajuk">
-    <h1>سباق التصنيف</h1>
-    <p>ضع كل كلمة في صندوقها قبل أن يسبقك المتسابقون</p>
+    <h1 data-t="judul"></h1>
+    <p data-t="slogan"></p>
   </header>
   <form id="borang" autocomplete="off">
     <section class="kad pemain">
-      <h2>المتسابق</h2>
+      <h2 data-t="pelumba"></h2>
       <div class="medan2">
-        <label>الاسم<input id="nama" maxlength="30" required></label>
-        <label id="medan-kelas">الصف</label>
+        <label><span data-t="nama"></span><input id="nama" maxlength="30" dir="auto" required></label>
+        <label id="medan-kelas"><span data-t="kelas"></span></label>
       </div>
-      <fieldset><legend>اختر حيوانك</legend><div id="haiwan"></div></fieldset>
+      <fieldset><legend data-t="haiwan"></legend><div id="haiwan"></div></fieldset>
     </section>
     <section class="kad topik">
-      <h2>الموضوع</h2>
+      <h2 data-t="topik"></h2>
       <div id="topik"></div>
     </section>
-    <button class="butang besar" id="mula">ابدأ السباق</button>
+    <button class="butang besar" id="mula" data-t="mula"></button>
   </form>
   <section class="kad papan" id="papan-utama" aria-live="polite"></section>
-  <footer>إعداد: أ. أفيزة @ نجيبة</footer>
+  <footer data-t="penyedia"></footer>
 </main>
 
 <main id="main" class="skrin" hidden>
+  <canvas id="arena" aria-hidden="true"></canvas>
   <div class="hud">
-    <button id="keluar" class="bulat kecil" type="button" aria-label="خروج">✕</button>
-    <div class="angka"><small>النقاط</small><b id="markah">0</b></div>
-    <div class="angka"><small>المركز</small><b id="tempat">1</b></div>
-    <div class="angka"><small>الوقت</small><b id="jam">00:00</b></div>
-    <div class="angka"><small>الباقي</small><b id="baki">0</b></div>
+    <button id="keluar" class="bulat kecil" type="button" data-l="keluar">✕</button>
+    <div class="angka"><small data-t="markah"></small><b id="markah">0</b></div>
+    <div class="angka"><small data-t="tempat"></small><b id="tempat">1</b></div>
+    <div class="angka"><small data-t="masa"></small><b id="jam">00:00</b></div>
+    <div class="angka"><small data-t="baki"></small><b id="baki">0</b></div>
   </div>
-  <div id="trek"></div>
+  <div id="trek" dir="rtl"></div>
   <div id="gelanggang">
     <div id="turutan" aria-hidden="true"></div>
     <div id="dek"></div>
-    <p id="arahan"></p>
+    <p id="arahan" dir="auto"></p>
   </div>
   <div id="kotak"></div>
   <div id="kira" hidden></div>
@@ -57,10 +61,12 @@
 </main>
 
 <main id="tamat" class="skrin" hidden></main>
+<dialog id="dialog"></dialog>
 
 <script src="js/config.js"></script>
 <script src="js/topik-asas.js"></script>
 <script src="js/teras.js"></script>
+<script src="js/bahasa.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

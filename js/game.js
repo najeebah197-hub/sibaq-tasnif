@@ -1,6 +1,7 @@
 (() => {
   const { api, sedia, baca, simpan, giliran, hantar, markahKad, h, $, uid, masa, kocok } = ST;
   const HAIWAN = ['🐎', '🐪', '🦌', '🐆', '🐘', '🐇', '🐅', '🦅'];
+  const gambar = e => h('img', { src: `gambar/h${Math.max(0, HAIWAN.indexOf(e)) + 1}.webp`, alt: '', draggable: false });
   const nama = t => t.trim().replace(/\s+/g, ' ');
   const kunci = o => (o.nama + '|' + (o.kelas || '')).toLowerCase();
 
@@ -30,6 +31,11 @@
   const papar = () => { $('#bunyi').textContent = senyap ? '🔇' : '🔊'; $('#bunyi').setAttribute('aria-pressed', !senyap); };
   $('#bunyi').onclick = () => { simpan('senyap', senyap = !senyap); papar(); };
   papar();
+
+  /* ---------- Paparan 3D ---------- */
+  // Dimuat hanya apabila perlu. Jika peranti tidak menyokong WebGL, permainan kembali kepada 2D.
+  let arena = null, paparan = baca('paparan', matchMedia('(prefers-reduced-motion: reduce)').matches ? '2' : '3'), muat3D = null;
+  const sedia3D = () => paparan === '3' ? muat3D ||= import('./arena3d.js').then(m => arena = m.binaArena($('#arena'))).catch(() => { arena = null; paparan = '2'; }) : Promise.resolve();
 
   /* ---------- Data ---------- */
   let topik = [], kelas = [], pilih = null, dipilih = false, tab = 'pelajar';
@@ -61,7 +67,7 @@
     const lama = $('#kelas')?.value ?? baca('pemain', {}).kelas ?? '';
     $('#kelas')?.remove();
     $('#medan-kelas').append(kelas.length
-      ? h('select', { id: 'kelas', required: true }, h('option', { value: '', textContent: 'اختر' }), kelas.map(k => h('option', { value: k, textContent: k, selected: k === lama })))
+      ? h('select', { id: 'kelas', required: true }, h('option', { value: '', textContent: BH.t.pilih }), kelas.map(k => h('option', { value: k, textContent: k, selected: k === lama })))
       : h('input', { id: 'kelas', maxLength: 20, value: lama }));
   }
   function senaraiTopik() {
@@ -70,9 +76,9 @@
       return h('label', { className: 'pilih' },
         h('input', { type: 'radio', name: 'topik', checked: t === pilih, onchange: () => { dipilih = true; pilihTopik(t); } }),
         h('span', {}, h('b', { textContent: t.tajuk }), h('small', { textContent: t.kategori.map(k => k.nama).join(' / ') })),
-        h('span', { textContent: n + ' كلمة' }));
+        h('span', { textContent: BH.t.perkataan(n) }));
     }));
-    if (!topik.length) $('#topik').append(h('p', { className: 'nota', textContent: 'لا يوجد موضوع متاح الآن.' }));
+    if (!topik.length) $('#topik').append(h('p', { className: 'nota', textContent: BH.t.tiadaTopik }));
     $('#mula').disabled = !topik.length;
   }
   function pilihTopik(t) {
@@ -84,18 +90,18 @@
   function lukisPapan(tempat, id, had = 8) {
     const p = papan[id], saya = kunci({ nama: nama($('#nama').value), kelas: nama($('#kelas')?.value || '') });
     const butang = (k, t) => h('button', { type: 'button', textContent: t, 'aria-pressed': String(tab === k), onclick: () => { tab = k; lukisPapan(tempat, id, had); } });
-    const isi = [h('h2', { textContent: 'لوحة الأبطال' }), h('div', { className: 'tab' }, butang('pelajar', 'الطلاب'), butang('kelas', 'الصفوف'))];
-    if (!p) isi.push(h('p', { className: 'nota', textContent: 'جارٍ التحميل...' }));
-    else if (!p[tab].length) isi.push(h('p', { className: 'nota', textContent: tab === 'kelas' ? 'لا توجد صفوف بعد.' : 'لا يوجد متسابقون بعد. كن أول بطل!' }));
+    const isi = [h('h2', { textContent: BH.t.papan }), h('div', { className: 'tab' }, butang('pelajar', BH.t.pelajar), butang('kelas', BH.t.sekelas))];
+    if (!p) isi.push(h('p', { className: 'nota', textContent: BH.t.muat }));
+    else if (!p[tab].length) isi.push(h('p', { className: 'nota', textContent: tab === 'kelas' ? BH.t.tiadaKelas : BH.t.tiadaPelajar }));
     else {
       const baris = (x, i) => tab === 'pelajar'
-        ? h('li', { className: `t${i + 1}` + (kunci(x) === saya ? ' saya' : '') }, h('span', { className: 'no', textContent: i + 1 }), h('span', { className: 'em', textContent: x.haiwan }),
+        ? h('li', { className: `t${i + 1}` + (kunci(x) === saya ? ' saya' : '') }, h('span', { className: 'no', textContent: i + 1 }), h('span', { className: 'em' }, gambar(x.haiwan)),
           h('span', { className: 'nm' }, h('bdi', { textContent: x.nama }), h('small', { textContent: [x.kelas, masa(x.tempoh)].filter(Boolean).join(' · ') })), h('span', { className: 'mk', textContent: x.markah }))
         : h('li', { className: `t${i + 1}` }, h('span', { className: 'no', textContent: i + 1 }), h('span', { className: 'em', textContent: '🏫' }),
-          h('span', { className: 'nm' }, h('bdi', { textContent: x.kelas }), h('small', { textContent: 'المتسابقون: ' + x.n })), h('span', { className: 'mk', textContent: x.purata }));
+          h('span', { className: 'nm' }, h('bdi', { textContent: x.kelas }), h('small', { textContent: BH.t.pelumbaN(x.n) })), h('span', { className: 'mk', textContent: x.purata }));
       const semua = p[tab].map(baris), aku = p[tab].findIndex(x => tab === 'pelajar' && kunci(x) === saya);
       isi.push(h('ol', { className: 'senarai' }, semua.slice(0, had), aku >= had && semua[aku]));
-      if (tab === 'kelas') isi.push(h('p', { className: 'nota', textContent: 'الترتيب بمتوسط نقاط الصف' }));
+      if (tab === 'kelas') isi.push(h('p', { className: 'nota', textContent: BH.t.purata }));
     }
     tempat.replaceChildren(...isi);
   }
@@ -108,13 +114,34 @@
   }
   function tunjuk(id) {
     for (const s of ['utama', 'main', 'tamat']) $('#' + s).hidden = s !== id;
+    document.body.classList.toggle('di-utama', id === 'utama');
+    if (id !== 'main') arena?.henti();
     scrollTo(0, 0);
   }
 
   const pemain = baca('pemain', {});
   $('#nama').value = pemain.nama || '';
-  $('#haiwan').append(...HAIWAN.map((e, i) => h('label', {}, h('input', { type: 'radio', name: 'haiwan', value: e, checked: pemain.haiwan ? pemain.haiwan === e : !i, 'aria-label': e }), e)));
-  terima(baca('mula', { topik: [TOPIK_ASAS] }));
+  $('#haiwan').append(...HAIWAN.map((e, i) => h('label', {}, h('input', { type: 'radio', name: 'haiwan', value: e, checked: pemain.haiwan ? pemain.haiwan === e : !i }), gambar(e))));
+  document.body.classList.add('di-utama');
+  const segarBahasa = () => {
+    $('#bahasa').replaceChildren(...Object.entries(BAHASA).map(([k, b]) => h('button', { type: 'button', textContent: b.pendek, lang: k, 'aria-label': b.nama, 'aria-pressed': String(k === BH.kini), onclick: () => { BH.tukar(k); segarBahasa(); } })));
+    document.querySelectorAll('#haiwan input').forEach((e, i) => e.setAttribute('aria-label', BH.t.haiwanN[i]));
+    if (topik.length) { medanKelas(); senaraiTopik(); lukisPapan($('#papan-utama'), pilih.id); }
+  };
+
+  /* ---------- Tetapan ---------- */
+  function tetapan() {
+    const pil = (senarai, kini, f, gaya) => h('div', { className: 'pil' }, senarai.map(([k, t]) => h('button', { type: 'button', textContent: t, 'aria-pressed': String(k === kini), style: gaya?.(k), onclick: () => { f(k); segarBahasa(); tetapan(); } })));
+    const contoh = { ms: '', en: '', ar: ' كلمة' }, d = $('#dialog');
+    d.replaceChildren(h('h2', { textContent: BH.t.tetapan }),
+      h('h3', { textContent: BH.t.bahasa }), pil(Object.entries(BAHASA).map(([k, b]) => [k, b.nama]), BH.kini, BH.tukar),
+      h('h3', { textContent: BH.t.fon }), ...Object.entries(BAHASA).map(([k, b]) => h('div', { className: 'fon-baris' }, h('p', { textContent: b.nama }), pil(b.fon.map(f => [f, f + contoh[k]]), BH.fon[k], f => BH.tukarFon(k, f), f => `font-family:"${f}"`))),
+      h('h3', { textContent: BH.t.paparan }), pil([['3', BH.t.tiga], ['2', BH.t.dua]], paparan, v => simpan('paparan', paparan = v)), h('p', { className: 'nota', textContent: BH.t.notaDua }),
+      h('button', { type: 'button', className: 'butang', textContent: BH.t.siap, onclick: () => d.close() }));
+    if (!d.open) d.showModal();
+  }
+  $('#tetapan').onclick = tetapan;
+  terima(baca('mula', { topik: [TOPIK_ASAS] })); segarBahasa();
   if (sedia) api('mula').then(d => { simpan('mula', d); if (!$('#utama').hidden) terima(d); }).catch(() => { });
   $('#borang').onsubmit = e => {
     e.preventDefault();
@@ -132,7 +159,9 @@
     const calon = aku >= 0 ? [0, aku - 1, aku, aku - 2, aku + 1] : [0, Math.floor(lain.length / 2), lain.length - 1, 1, 2];
     return [...new Set(calon)].filter(i => lain[i]).slice(0, 3).map(i => ({ ...lain[i], rekodSaya: i === aku }));
   }
-  function mulaPusingan(t, p) {
+  async function mulaPusingan(t, p) {
+    $('#mula').disabled = true; await sedia3D(); $('#mula').disabled = false;
+    const tiga = paparan === '3' && !!arena;
     const kad = kocok(t.item).slice(0, t.pusingan || t.item.length);
     // Pastikan setiap kotak ada sekurang-kurangnya satu perkataan dalam set rawak
     if (kad.length >= t.kategori.length) t.kategori.forEach((_, k) => {
@@ -141,18 +170,26 @@
       if (ganti >= 0) kad[ganti] = kocok(t.item.filter(x => x.k === k))[0];
     });
     const lawan = pilihLawan(papan[t.id], p);
-    G = { t, p, dek: kad, jumlah: kad.length, siap: 0, betul: 0, salah: 0, markah: 0, turutan: 0, log: [], garis: [], jumpa: new Set(), silap: new Map(), lawan,
+    G = { t, p, tiga, dek: kad, jumlah: kad.length, siap: 0, betul: 0, salah: 0, markah: 0, turutan: 0, log: [], garis: [], jumpa: new Set(), silap: new Map(), lawan,
       sasaran: Math.max(...lawan.map(x => x.markah), lawan.length ? 0 : kad.length * 150), mula: 0, kadMula: 0, sibuk: true, tempat: lawan.length + 1 };
     $('#trek').replaceChildren(...[...lawan, { ...p, aku: true }].map(x => {
-      const l = h('div', { className: 'lorong' + (x.aku ? ' saya' : '') }, h('span', { className: 'nama' }, h('bdi', { textContent: x.rekodSaya ? 'أفضل نتيجة لك' : x.nama })), h('div', { className: 'pelari lari' }, h('i', { textContent: x.haiwan })));
+      const l = h('div', { className: 'lorong' + (x.aku ? ' saya' : '') }, h('span', { className: 'nama' }, h('bdi', { textContent: x.rekodSaya ? BH.t.rekodAnda : x.nama })), h('div', { className: 'pelari lari' }, h('i', {}, gambar(x.haiwan))));
       (x.aku ? G : x).el = l.querySelector('.pelari');
       return l;
     }));
     $('#kotak').style.setProperty('--n', t.kategori.length); $('#kotak').dataset.n = t.kategori.length;
     $('#kotak').replaceChildren(...t.kategori.map((k, i) => h('button', { type: 'button', className: 'kotak', onclick: () => jawab(i) }, h('b', { textContent: k.nama }), k.huraian && h('small', { textContent: k.huraian }), h('div', { className: 'isi' }))));
-    $('#arahan').textContent = t.arahan || 'اسحب الكلمة إلى صندوقها أو اضغط على الصندوق';
+    $('#arahan').textContent = t.arahan || (tiga ? BH.t.arahan3d : BH.t.arahan);
     $('#turutan').textContent = ''; $('#jam').textContent = '00:00';
-    tunjuk('main'); lukisDek(); kemas(0); undur(G);
+    $('#main').className = 'skrin' + (tiga ? ' tiga' : '');
+    tunjuk('main'); lukisDek(); kemas(0);
+    if (tiga) {
+      const fon = getComputedStyle(document.documentElement).getPropertyValue('--judul');
+      await Promise.race([document.fonts.load(`700 40px ${fon}`, t.kategori.map(k => k.nama).join('') + 'A'), new Promise(r => setTimeout(r, 1500))]).catch(() => { });
+      if (G?.p !== p || G.dek !== kad || $('#main').hidden) return;
+      arena.sedia({ kategori: t.kategori.map(k => k.nama), saya: p, lawan: lawan.map(l => ({ haiwan: l.haiwan, nama: l.rekodSaya ? BH.t.rekodAnda : l.nama })), rtl: BH.rtl, fon });
+    }
+    undur(G);
   }
   async function undur(g) {
     const k = $('#kira'); k.hidden = false;
@@ -162,7 +199,7 @@
       if (G !== g) return;
     }
     bunyi.kira(true); k.hidden = true;
-    g.mula = g.kadMula = performance.now(); g.sibuk = false;
+    g.mula = g.kadMula = performance.now(); g.sibuk = false; if (g.tiga) arena.lari();
     requestAnimationFrame(function gelung() { if (G !== g || g.tamat) return; kemas(performance.now() - g.mula); requestAnimationFrame(gelung); });
   }
   function kemas(ms) {
@@ -175,10 +212,11 @@
       let m = 0; for (const [t, s] of l.garis) { if (t > ms) break; m = s; }
       letak(l.el, m); if (ms >= l.garis.at(-1)[0]) l.el.classList.remove('lari');
       if (m > g.markah) depan++;
+      l.kini = [m, ms >= l.garis.at(-1)[0]];
     }
-    letak(g.el, g.markah);
+    letak(g.el, g.markah); if (g.tiga) arena.markah(g.markah, g.lawan.map(l => l.kini));
     const tempat = ms ? depan + 1 : 1;
-    if (ms && g.lawan.length && g.baruJawab && tempat < g.tempat) seru(tempat === 1 ? 'أنت في الصدارة!' : 'تقدمت إلى المركز ' + tempat);
+    if (ms && g.lawan.length && g.baruJawab && tempat < g.tempat) seru(tempat === 1 ? BH.t.mendahului : BH.t.naik(tempat));
     g.tempat = tempat; g.baruJawab = false;
     tulis('#tempat', `${tempat}/${g.lawan.length + 1}`); tulis('#jam', masa(ms / 1000)); tulis('#markah', g.markah); tulis('#baki', g.jumlah - g.siap);
   }
@@ -215,6 +253,7 @@
     g.markah += dapat; g.baruJawab = true;
     g.log.push([x.id, pilihan, Math.round(kini - g.mula), ms]); g.garis.push([Math.round(kini - g.mula), g.markah]);
 
+    if (g.tiga) { arena.jawab(pilihan, ok); $('#main').classList.add('sudah'); }
     const kad = $('#dek').lastChild, kotak = $('#kotak').children[pilihan], a = kad.getBoundingClientRect(), b = kotak.getBoundingClientRect();
     if (ok) {
       bunyi.betul(g.turutan); main(kotak, 'ya'); main($('#markah'), 'naik');
@@ -224,17 +263,18 @@
       f.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-90px)', opacity: 0 }], { duration: 850, easing: 'ease-out' }).onfinish = () => f.remove();
       kad.animate([{ transform: kad.style.transform || 'none' }, { transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(.2)`, opacity: .2 }], { duration: 210, easing: 'ease-in', composite: 'replace' });
     } else { bunyi.salah(); kad.style.transform = ''; main(kad, 'salah'); main(kotak, 'tidak'); navigator.vibrate?.(90); }
-    $('#turutan').textContent = g.turutan > 1 ? `🔥 ${g.turutan} متتالية` : '';
+    $('#turutan').textContent = g.turutan > 1 ? '🔥 ' + BH.t.turutan(g.turutan) : '';
     if (g.turutan > 1) main($('#turutan'), 'naik');
 
-    if (!g.dek.length) { kemas(kini - g.mula); g.tamat = true; g.tempoh = Math.round((kini - g.mula) / 1000); setTimeout(() => G === g && tamat(g), 700); return; }
-    setTimeout(() => { if (G !== g) return; lukisDek(); g.kadMula = performance.now(); g.sibuk = false; }, ok ? 200 : 430);
+    if (!g.dek.length) { kemas(kini - g.mula); g.tamat = true; g.tempoh = Math.round((kini - g.mula) / 1000); if (g.tiga) { arena.tamat(); $('#main').classList.add('habis'); bunyi.menang(); konfeti(); } setTimeout(() => G === g && tamat(g), g.tiga ? 2300 : 700); return; }
+    setTimeout(() => { if (G !== g) return; lukisDek(); if (g.tiga) arena.soalan(); g.kadMula = performance.now(); g.sibuk = false; }, ok ? 200 : 430);
   }
   addEventListener('keydown', e => {
     if (!G || $('#main').hidden || e.repeat) return;
-    const n = G.t.kategori.length, i = n === 2 && e.key === 'ArrowRight' ? 0 : n === 2 && e.key === 'ArrowLeft' ? 1 : /^[1-4]$/.test(e.key) ? e.key - 1 : -1;
+    const n = G.t.kategori.length, i = n === 2 && e.key === (BH.rtl ? 'ArrowRight' : 'ArrowLeft') ? 0 : n === 2 && e.key === (BH.rtl ? 'ArrowLeft' : 'ArrowRight') ? 1 : /^[1-4]$/.test(e.key) ? e.key - 1 : -1;
     if (i >= 0) { e.preventDefault(); jawab(i); }
   });
+  $('#arena').onclick = e => { const i = G?.tiga && !G.sibuk ? arena.pilih(e.clientX, e.clientY) : -1; if (i >= 0) jawab(i); };
   $('#keluar').onclick = () => { G = null; $('#kira').hidden = true; tunjuk('utama'); };
 
   /* ---------- Tamat ---------- */
@@ -251,23 +291,21 @@
     // Kedudukan bagi pusingan ini, bukan rekod terbaik
     const depan = lama.pelajar.filter(x => kunci(x) !== kunci(r) && x.markah >= r.markah), tempat = depan.length + 1, hadapan = depan.at(-1);
     const juaraBaharu = tempat === 1 && rekod;
-    const kepala = juaraBaharu ? (juara ? 'بطل جديد!' : 'أول بطل!') : rekod && terbaik ? 'رقم قياسي جديد لك!' : tempat <= 3 ? 'أحسنت!' : 'وصلت إلى النهاية!';
-    const cabaran = hadapan ? h('p', {}, 'ينقصك ', h('b', { textContent: hadapan.markah - r.markah + 1 }), ' نقطة لتتجاوز ', h('bdi', { textContent: hadapan.nama }))
-      : juaraBaharu ? h('p', { textContent: 'أنت في المركز الأول. من يستطيع اللحاق بك؟' })
-        : h('p', {}, 'أفضل نتيجة لك ', h('b', { textContent: terbaik.markah }));
-    const status = h('p', { className: 'nota', id: 'status', textContent: sedia ? 'جارٍ حفظ النتيجة...' : 'حُفظت النتيجة في هذا الجهاز' });
+    const kepala = juaraBaharu ? (juara ? BH.t.juaraBaharu : BH.t.juaraPertama) : rekod && terbaik ? BH.t.rekodBaharu : tempat <= 3 ? BH.t.syabas : BH.t.sampai;
+    const cabaran = h('p', { textContent: hadapan ? BH.t.kurang(hadapan.markah - r.markah + 1, '\u2068' + hadapan.nama + '\u2069') : juaraBaharu ? BH.t.teratas : BH.t.terbaik(terbaik.markah) });
+    const status = h('p', { className: 'nota', id: 'status', textContent: sedia ? BH.t.menyimpan : BH.t.peranti });
     status.style.color = 'inherit';
     const kadPapan = h('section', { className: 'kad' });
     $('#tamat').replaceChildren(
-      h('section', { className: 'kad hasil' }, h('div', { className: 'em', textContent: g.p.haiwan }), h('h1', { textContent: kepala }),
-        h('div', { className: 'besar-no', textContent: g.markah }), h('p', {}, 'المركز ', h('b', { textContent: tempat }), ' من ', h('b', { textContent: Math.max(papan[id].bilangan, tempat) })), cabaran,
-        h('div', { className: 'fakta' }, h('div', {}, h('b', { textContent: `${g.betul}/${g.jumlah}` }), 'من أول مرة'), h('div', {}, h('b', { textContent: g.salah }), 'الأخطاء'), h('div', {}, h('b', { textContent: masa(g.tempoh) }), 'الوقت')),
-        h('div', { className: 'butiran' }, h('button', { className: 'butang', textContent: 'سباق آخر', onclick: () => mulaPusingan(g.t, g.p) }), h('button', { className: 'butang putih', textContent: 'الرئيسية', onclick: () => { tunjuk('utama'); terima(baca('mula', { topik: [TOPIK_ASAS] })); } })), status),
+      h('section', { className: 'kad hasil' }, h('div', { className: 'em' }, gambar(g.p.haiwan)), h('h1', { textContent: kepala }),
+        h('div', { className: 'besar-no', textContent: g.markah }), h('p', { textContent: BH.t.kedudukan(tempat, Math.max(papan[id].bilangan, tempat)) }), cabaran,
+        h('div', { className: 'fakta' }, h('div', {}, h('b', { textContent: `${g.betul}/${g.jumlah}` }), BH.t.sekali), h('div', {}, h('b', { textContent: g.salah }), BH.t.silap), h('div', {}, h('b', { textContent: masa(g.tempoh) }), BH.t.masa)),
+        h('div', { className: 'butiran' }, h('button', { className: 'butang', textContent: BH.t.lagi, onclick: () => mulaPusingan(g.t, g.p) }), h('button', { className: 'butang putih', textContent: BH.t.utama, onclick: () => { tunjuk('utama'); terima(baca('mula', { topik: [TOPIK_ASAS] })); } })), status),
       h('div', { className: 'lajur' },
-        g.silap.size > 0 && h('section', { className: 'kad' }, h('h2', { textContent: 'راجع هذه الكلمات' }), h('ul', { className: 'ulang' }, [...g.silap.values()].map(x => h('li', {}, h('span', { textContent: x.t }), h('span', { textContent: g.t.kategori[x.k].nama }))))),
+        g.silap.size > 0 && h('section', { className: 'kad' }, h('h2', { textContent: BH.t.ulang }), h('ul', { className: 'ulang' }, [...g.silap.values()].map(x => h('li', {}, h('span', { textContent: x.t }), h('span', { textContent: g.t.kategori[x.k].nama }))))),
         kadPapan));
     tab = 'pelajar'; lukisPapan(kadPapan, id, 6); tunjuk('tamat');
-    bunyi.menang(); if (tempat <= 3 || rekod) konfeti();
+    if (!g.tiga) { bunyi.menang(); if (tempat <= 3 || rekod) konfeti(); }
     hantar(selesai(rek.id, kadPapan));
   }
   // Panggilan ini mungkin tiba kemudian jika talian lambat, jadi semak dahulu sama ada halaman tamat masih dibuka
@@ -276,7 +314,7 @@
   function terimaRekod(r, hasil) {
     if (hasil?.papan) papan[r.topikId] = hasil.papan;
     if (semasa?.id !== r.id || !$('#status')) return;
-    $('#status').textContent = hasil ? 'حُفظت النتيجة' : 'تغيّر الموضوع أثناء اللعب، فلم تُحفظ النتيجة';
+    $('#status').textContent = hasil ? BH.t.disimpan : BH.t.berubah;
     lukisPapan(semasa.kad, r.topikId, 6);
   }
   function konfeti() {
