@@ -140,7 +140,7 @@ footer{color:var(--kapur);text-align:center;padding:6px}
 .tiga .lorong:not(.saya) .pelari{opacity:.8}.tiga .lorong.saya{z-index:2}
 .tiga #gelanggang{gap:0;pointer-events:none}
 .tiga #dek{height:clamp(66px,12vh,104px);width:min(80%,400px);margin-top:4px;pointer-events:auto}
-.tiga .perkataan{box-shadow:0 5px 0 rgb(18 38 29/.35);border-radius:20px;padding:4px 14px}.tiga .belakang{display:none}
+.tiga .perkataan{font-size:clamp(28px,min(8vw,6.6vh),58px);line-height:1.15;box-shadow:0 5px 0 rgb(18 38 29/.35);border-radius:20px;padding:4px 14px}.tiga .belakang{display:none}
 .tiga #turutan{order:2;margin-top:12px;-webkit-text-stroke:5px var(--gelap);paint-order:stroke fill}
 .tiga #arahan{order:3;background:rgb(14 59 40/.85);border-radius:10px;padding:2px 14px}.tiga.sudah #arahan{display:none}
 .tiga #kotak{align-self:end;padding-bottom:10px;pointer-events:none}.tiga .kotak{min-height:96px;justify-content:center;pointer-events:auto}.tiga .kotak .isi{display:none}
@@ -149,6 +149,11 @@ footer{color:var(--kapur);text-align:center;padding:6px}
 
 .butang,.senarai .no{font-weight:700}
 #tamat{padding-top:66px!important}
+
+@media(min-width:761px){.lorong .nama{width:150px}#main:not(.tiga) .pelari{inset-inline-start:164px}}
+@media(max-height:760px){#main:not(.tiga) #dek{height:13vh}#main:not(.tiga) .perkataan{font-size:min(8vw,7vh)}#main:not(.tiga) #turutan{height:24px;line-height:24px;font-size:20px}}
+
+.tiga .sedang{font-size:clamp(24px,min(6vw,5.6vh),46px)}.tiga .panjang{font-size:clamp(18px,min(4.4vw,3.8vh),30px)}
 
 /* Tetapan */
 #dialog{border:0;border-radius:22px;padding:20px;width:min(560px,calc(100% - 24px));max-height:92dvh;overflow:auto;background:var(--kapur);color:var(--dakwat)}

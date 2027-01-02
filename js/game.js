@@ -33,9 +33,10 @@
   papar();
 
   /* ---------- Paparan 3D ---------- */
-  // Dimuat hanya apabila perlu. Jika peranti tidak menyokong WebGL, permainan kembali kepada 2D.
-  let arena = null, paparan = baca('paparan', matchMedia('(prefers-reduced-motion: reduce)').matches ? '2' : '3'), muat3D = null;
-  const sedia3D = () => paparan === '3' ? muat3D ||= import('./arena3d.js').then(m => arena = m.binaArena($('#arena'))).catch(() => { arena = null; paparan = '2'; }) : Promise.resolve();
+  // 3D ialah paparan asal; 2D hanya jika pelajar memilihnya atau peranti tidak menyokong WebGL.
+  // Kegagalan tidak disimpan, jadi 3D dicuba semula pada perlumbaan berikutnya.
+  let arena = null, paparan = baca('paparan-v2', '3'), muat3D = null, gagal3D = false;
+  const sedia3D = () => paparan === '3' ? muat3D ||= import('./arena3d.js').then(m => { arena = m.binaArena($('#arena')); gagal3D = false; }).catch(e => { console.warn('3D gagal:', e); arena = muat3D = null; gagal3D = true; }) : Promise.resolve();
 
   /* ---------- Data ---------- */
   let topik = [], kelas = [], pilih = null, dipilih = false, tab = 'pelajar';
@@ -136,7 +137,7 @@
     d.replaceChildren(h('h2', { textContent: BH.t.tetapan }),
       h('h3', { textContent: BH.t.bahasa }), pil(Object.entries(BAHASA).map(([k, b]) => [k, b.nama]), BH.kini, BH.tukar),
       h('h3', { textContent: BH.t.fon }), ...Object.entries(BAHASA).map(([k, b]) => h('div', { className: 'fon-baris' }, h('p', { textContent: b.nama }), pil(b.fon.map(f => [f, f + contoh[k]]), BH.fon[k], f => BH.tukarFon(k, f), f => `font-family:"${f}"`))),
-      h('h3', { textContent: BH.t.paparan }), pil([['3', BH.t.tiga], ['2', BH.t.dua]], paparan, v => simpan('paparan', paparan = v)), h('p', { className: 'nota', textContent: BH.t.notaDua }),
+      h('h3', { textContent: BH.t.paparan }), pil([['3', BH.t.tiga], ['2', BH.t.dua]], paparan, v => simpan('paparan-v2', paparan = v)), h('p', { className: 'nota', textContent: gagal3D ? BH.t.bantu3d : BH.t.notaDua }),
       h('button', { type: 'button', className: 'butang', textContent: BH.t.siap, onclick: () => d.close() }));
     if (!d.open) d.showModal();
   }
@@ -179,7 +180,7 @@
     }));
     $('#kotak').style.setProperty('--n', t.kategori.length); $('#kotak').dataset.n = t.kategori.length;
     $('#kotak').replaceChildren(...t.kategori.map((k, i) => h('button', { type: 'button', className: 'kotak', onclick: () => jawab(i) }, h('b', { textContent: k.nama }), k.huraian && h('small', { textContent: k.huraian }), h('div', { className: 'isi' }))));
-    $('#arahan').textContent = t.arahan || (tiga ? BH.t.arahan3d : BH.t.arahan);
+    $('#arahan').textContent = paparan === '3' && !tiga ? BH.t.tiada3d : t.arahan || (tiga ? BH.t.arahan3d : BH.t.arahan);
     $('#turutan').textContent = ''; $('#jam').textContent = '00:00';
     $('#main').className = 'skrin' + (tiga ? ' tiga' : '');
     tunjuk('main'); lukisDek(); kemas(0);
